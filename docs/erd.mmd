@@ -1,0 +1,19 @@
+erDiagram
+    USERS ||--o| CLIENT_PROFILES : has
+    USERS ||--o| SURVEYOR_PROFILES : has
+    USERS ||--o{ REFRESH_TOKENS : owns
+    USERS ||--o{ NOTIFICATIONS : receives
+    USERS ||--o{ AUDIT_LOGS : produces
+
+    SURVEYOR_PROFILES ||--o{ SURVEYOR_SERVICES : offers
+    SERVICES ||--o{ SURVEYOR_SERVICES : assigned
+    SURVEYOR_PROFILES ||--o{ SURVEYOR_LOCATIONS : operates
+    LOCATIONS ||--o{ SURVEYOR_LOCATIONS : contains
+    LOCATIONS o|--o{ LOCATIONS : parent
+    SURVEYOR_PROFILES ||--o{ SURVEYOR_DOCUMENTS : submits
+
+    CLIENT_PROFILES ||--o{ SERVICE_REQUESTS : creates
+    SURVEYOR_PROFILES ||--o{ SERVICE_REQUESTS : receives
+    SERVICES ||--o{ SERVICE_REQUESTS : categorizes
+    LOCATIONS o|--o{ SERVICE_REQUESTS : site
+    SERVICE_REQUESTS ||--o| REVIEWS : receives

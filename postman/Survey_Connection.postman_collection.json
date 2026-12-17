@@ -1,0 +1,12 @@
+{
+  "info": {"name": "Survey Connection API", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "variable": [{"key": "baseUrl", "value": "http://localhost:8000/api/v1"}, {"key": "token", "value": ""}],
+  "item": [
+    {"name": "Register Client", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/auth/register", "body": {"mode": "raw", "raw": "{\n  \"email\": \"client@example.com\",\n  \"full_name\": \"Demo Client\",\n  \"password\": \"A-secure-password-123\",\n  \"role\": \"CLIENT\"\n}"}}},
+    {"name": "Login", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/auth/login", "body": {"mode": "raw", "raw": "{\n  \"email\": \"client@example.com\",\n  \"password\": \"A-secure-password-123\"\n}"}}},
+    {"name": "Current User", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{baseUrl}}/auth/me"}},
+    {"name": "List Services", "request": {"method": "GET", "url": "{{baseUrl}}/services"}},
+    {"name": "Search Surveyors", "request": {"method": "GET", "url": "{{baseUrl}}/surveyors/search?page=1&size=20"}},
+    {"name": "Create Request", "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/requests", "body": {"mode": "raw", "raw": "{\n  \"surveyor_profile_id\": 1,\n  \"service_id\": 1,\n  \"location_id\": null,\n  \"title\": \"Boundary verification\",\n  \"description\": \"Please verify the plot boundary before construction.\"\n}"}}}
+  ]
+}
