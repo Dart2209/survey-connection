@@ -1,5 +1,16 @@
 from app.core.security import hash_password, verify_password
+from app.core.database import normalize_database_url
 from app.models import ClientProfile, SurveyorProfile, User
+
+
+def test_database_url_uses_psycopg_for_postgres():
+    assert normalize_database_url("postgres://user:pass@host:5432/db").drivername == "postgresql+psycopg"
+    assert normalize_database_url("postgresql://user:pass@host:5432/db").drivername == "postgresql+psycopg"
+    assert normalize_database_url("postgresql+psycopg://user:pass@host:5432/db").drivername == "postgresql+psycopg"
+
+
+def test_database_url_preserves_sqlite():
+    assert normalize_database_url("sqlite:///./survey_connection.db").drivername == "sqlite"
 
 
 def login(client, email, password):

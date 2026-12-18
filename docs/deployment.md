@@ -1,44 +1,34 @@
 # Deployment Guide
 
-Deployment status: no live provider credentials or public URL were available, so a live deployment URL is not fabricated. The project is deployment-ready.
+## Deploy to Render (free demo)
 
-## Recommended provider
+The repository includes a Render Blueprint at [`render.yaml`](../render.yaml). It creates the Docker-based API service and a PostgreSQL database.
 
-Use a provider that supports a Python ASGI service and managed PostgreSQL, for example Render, Railway or Azure App Service.
+1. Push the project to GitHub.
+2. Sign in to [Render](https://dashboard.render.com/), choose **New → Blueprint**, and connect the GitHub repository.
+3. Keep `render.yaml` as the Blueprint file and apply the configuration.
+4. When prompted, enter `SUPER_ADMIN_EMAIL` and a strong `SUPER_ADMIN_PASSWORD`. Keep the password private.
+5. Wait for the database and API service to finish deploying. Open the API service URL and check `/health` and `/docs`.
 
-## Database
+The Blueprint uses Render's PostgreSQL connection string. The backend normalizes Render's `postgresql://` URL to the installed `psycopg` driver.
 
-Create a PostgreSQL database and set:
+### Free-tier limitations
 
-`DATABASE_URL=postgresql+psycopg://USER:PASSWORD@HOST:5432/DATABASE`
+- The free web service spins down after 15 minutes without traffic and can take about a minute to wake up.
+- The free PostgreSQL database expires 30 days after creation. Export or migrate data before it expires.
+- Local SQLite files are not used in this deployment; Render PostgreSQL is the service database.
+- The local development database is not copied to the new hosted database.
 
-The application creates tables at startup for local demonstration. For PostgreSQL production, add Alembic migrations and run them before rollout.
+These free plans are suitable for a temporary demo, not production use.
 
-## Required production environment variables
+## Environment variables
 
-- `DATABASE_URL`
-- `JWT_SECRET`
-- `JWT_ALGORITHM`
-- `ACCESS_TOKEN_MINUTES`
-- `REFRESH_TOKEN_DAYS`
-- `ALLOWED_ORIGINS`
-- `SUPER_ADMIN_EMAIL`
-- `SUPER_ADMIN_PASSWORD`
-- `ENVIRONMENT=production`
+Render sets `DATABASE_URL`, generates `JWT_SECRET`, and sets `ENVIRONMENT=production` from the Blueprint. The admin email and password are entered securely in Render during setup. If you later host a frontend, set `ALLOWED_ORIGINS` to its exact HTTPS origin.
 
-## Commands
+The application creates missing tables at startup for this project. For a production deployment, add and run Alembic migrations before rollout.
 
-```bash
-pip install -r requirements.txt
-uvicorn app.main:app --host 0.0.0.0 --port 8000
-```
-
-Docker Compose:
+## Local Docker
 
 ```bash
 docker compose up --build
 ```
-
-## Deployment verification
-
-After deployment, verify `/health`, `/docs`, registration, login and at least one protected endpoint from an external client.
