@@ -3,13 +3,13 @@ erDiagram
     USERS ||--o| SURVEYOR_PROFILES : has
     USERS ||--o{ REFRESH_TOKENS : owns
     USERS ||--o{ NOTIFICATIONS : receives
-    USERS ||--o{ AUDIT_LOGS : produces
+    USERS o|--o{ AUDIT_LOGS : produces
 
     SURVEYOR_PROFILES ||--o{ SURVEYOR_SERVICES : offers
-    SERVICES ||--o{ SURVEYOR_SERVICES : assigned
+    SERVICES ||--o{ SURVEYOR_SERVICES : included_in
     SURVEYOR_PROFILES ||--o{ SURVEYOR_LOCATIONS : operates
-    LOCATIONS ||--o{ SURVEYOR_LOCATIONS : contains
-    LOCATIONS o|--o{ LOCATIONS : parent
+    LOCATIONS ||--o{ SURVEYOR_LOCATIONS : covered_by
+    LOCATIONS o|--o{ LOCATIONS : has_parent
     SURVEYOR_PROFILES ||--o{ SURVEYOR_DOCUMENTS : submits
 
     CLIENT_PROFILES ||--o{ SERVICE_REQUESTS : creates
@@ -17,3 +17,109 @@ erDiagram
     SERVICES ||--o{ SERVICE_REQUESTS : categorizes
     LOCATIONS o|--o{ SERVICE_REQUESTS : site
     SERVICE_REQUESTS ||--o| REVIEWS : receives
+
+    USERS {
+        int id PK
+        string email UK
+        string full_name
+        string phone
+        string password_hash
+        string role
+        string account_status
+        datetime created_at
+        datetime updated_at
+    }
+    REFRESH_TOKENS {
+        int id PK
+        int user_id FK
+        string token_hash UK
+        datetime expires_at
+        boolean revoked
+        datetime created_at
+    }
+    CLIENT_PROFILES {
+        int id PK
+        int user_id FK,UK
+        string address
+    }
+    SURVEYOR_PROFILES {
+        int id PK
+        int user_id FK,UK
+        string organization_name
+        text bio
+        int years_experience
+        string verification_status
+        text rejection_reason
+        datetime created_at
+        datetime updated_at
+    }
+    SERVICES {
+        int id PK
+        string name UK
+        text description
+        boolean is_active
+    }
+    LOCATIONS {
+        int id PK
+        int parent_id FK
+        string name
+        string level
+        boolean is_active
+    }
+    SURVEYOR_SERVICES {
+        int id PK
+        int surveyor_profile_id FK
+        int service_id FK
+    }
+    SURVEYOR_LOCATIONS {
+        int id PK
+        int surveyor_profile_id FK
+        int location_id FK
+    }
+    SURVEYOR_DOCUMENTS {
+        int id PK
+        int surveyor_profile_id FK
+        string document_type
+        string original_filename
+        string stored_path
+        string mime_type
+        int file_size
+        datetime created_at
+    }
+    SERVICE_REQUESTS {
+        int id PK
+        int client_profile_id FK
+        int surveyor_profile_id FK
+        int service_id FK
+        int location_id FK
+        string title
+        text description
+        string status
+        text rejection_reason
+        datetime created_at
+        datetime updated_at
+    }
+    REVIEWS {
+        int id PK
+        int request_id FK,UK
+        int rating
+        text comment
+        datetime created_at
+    }
+    NOTIFICATIONS {
+        int id PK
+        int user_id FK
+        string title
+        text message
+        boolean is_read
+        datetime created_at
+    }
+    AUDIT_LOGS {
+        int id PK
+        int actor_user_id FK
+        string action
+        string entity_type
+        int entity_id
+        text details
+        datetime created_at
+    }
